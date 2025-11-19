@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Documents - PostPerfect{% endblock %}
+
+{% block content %}
+<div class="container-xl">
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h1 class="mb-2">
+                        <i class="fas fa-upload me-3 text-itu-blue"></i>Upload Documents
+                    </h1>
+                    <p class="lead text-muted mb-0">Build your knowledge base by uploading documents for authentic content generation</p>
+                </div>
+                <div class="d-none d-md-block">
+                    <a href="{{ url_for('documents_page') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-folder-open me-2"></i>View Documents
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <!-- Upload Form -->
+            <div class="card">
+                <div class="card-header bg-itu-blue text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cloud-upload-alt me-2"></i>Document Upload
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="fileType" class="form-label fw-medium">Content Type</label>
+                                <select class="form-select" id="fileType" name="file_type" required>
+                                    <option value="">Select content type...</option>
+                                    <option value="recommendation">Recommendation Letter</option>
+                                    <option value="speech">Speech/Presentation</option>
+                                </select>
+                                <div class="form-text">Choose the type of content to help AI understand context</div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="fileInput" class="form-label fw-medium">Select File</label>
+                                <input type="file" class="form-control" id="fileInput" name="file" 
+                                       accept=".pdf,.doc,.docx,.txt,.rtf" required>
+                                <div class="form-text">PDF, DOC, DOCX, TXT, RTF (max 16MB)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-medium">Description <span class="text-muted">(Optional)</span></label>
+                            <textarea class="form-control" id="description" name="description" rows="3" 
+                                      placeholder="Add a brief description to help categorize this content..."></textarea>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg" id="uploadBtn">
+                                <i class="fas fa-upload me-2"></i>Upload Document
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Upload Progress -->
+                    <div id="uploadProgress" class="mt-4 d-none">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="spinner-border spinner-border-sm text-itu-blue me-2" role="status">
+                                <span class="visually-hidden">Processing...</span>
+                            </div>
+                            <span class="fw-medium">Processing document...</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <small class="text-muted mt-1 d-block">Extracting text and generating embeddings</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Drag and Drop Zone -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <div id="dropZone" class="drop-zone text-center py-5 border border-2 border-dashed rounded">
+                        <div class="mb-4">
+                            <i class="fas fa-cloud-upload-alt text-itu-blue" style="font-size: 4rem;"></i>
+                        </div>
+                        <h5 class="fw-semibold mb-2">Drag and drop files here</h5>
+                        <p class="text-muted mb-3">or click anywhere in this area to browse files</p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <span class="badge bg-light text-dark">PDF</span>
+                            <span class="badge bg-light text-dark">DOCX</span>
+                            <span class="badge bg-light text-dark">TXT</span>
+                            <span class="badge bg-light text-dark">RTF</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Upload Guidelines -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Upload Guidelines
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="fw-semibold mb-3">Supported File Types</h6>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-file-pdf text-danger fa-lg me-2"></i>
+                                <span class="small">PDF</span>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-file-word text-primary fa-lg me-2"></i>
+                                <span class="small">Word</span>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-file-alt text-secondary fa-lg me-2"></i>
+                                <span class="small">Text</span>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-file-code text-warning fa-lg me-2"></i>
+                                <span class="small">RTF</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h6 class="fw-semibold mb-3 mt-4">Content Categories</h6>
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item border-0 px-0 py-2">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-award text-warning me-3"></i>
+                                <div>
+                                    <div class="fw-medium">Recommendations</div>
+                                    <small class="text-muted">Letters, testimonials, endorsements</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="list-group-item border-0 px-0 py-2">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-microphone text-success me-3"></i>
+                                <div>
+                                    <div class="fw-medium">Speeches</div>
+                                    <small class="text-muted">Presentations, talks, speeches</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h6 class="fw-semibold mb-3 mt-4">Best Practices</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Use clear, descriptive filenames
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Ensure text is readable and well-formatted
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Add descriptions for better context
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Upload high-quality content for better results
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Recent Uploads -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Recent Uploads
+                    </h5>
+                </div>
+                <div class="card-body" id="recentUploads">
+                    <div class="text-center py-4">
+                        <div class="mb-3">
+                            <i class="fas fa-inbox text-muted" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <h6 class="text-muted mb-2">No recent uploads</h6>
+                        <p class="text-muted small mb-0">Your uploaded files will appear here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+<script>
+// Enhanced upload page functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    
+    // Make drop zone clickable
+    if (dropZone) {
+        dropZone.addEventListener('click', function() {
+            fileInput.click();
+        });
+        
+        // Enhanced drag and drop styling
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+        
+        dropZone.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+        });
+        
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                // Trigger file selection visual feedback
+                updateFileSelection();
+            }
+        });
+    }
+    
+    // File selection feedback
+    function updateFileSelection() {
+        const fileName = fileInput.files[0]?.name;
+        if (fileName) {
+            const fileInfo = document.createElement('div');
+            fileInfo.className = 'alert alert-success mt-3';
+            fileInfo.innerHTML = `
+                <i class="fas fa-file me-2"></i>
+                <strong>Selected:</strong> ${fileName}
+            `;
+            
+            // Remove any existing file info
+            const existing = dropZone.parentNode.querySelector('.alert');
+            if (existing) existing.remove();
+            
+            dropZone.parentNode.appendChild(fileInfo);
+        }
+    }
+    
+    if (fileInput) {
+        fileInput.addEventListener('change', updateFileSelection);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+
+{% block title %}History - PostPerfect{% endblock %}
+
+{% block content %}
+<div class="container-xl">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h1 class="mb-2">
+                        <i class="fas fa-history me-3 text-itu-blue"></i>Content History
+                    </h1>
+                    <p class="lead text-muted mb-0">View and manage your generated posts and uploaded documents</p>
+                </div>
+                <div class="d-none d-md-block">
+                    <a href="{{ url_for('generate_page') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Generate New Post
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-5">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1">{{ posts|length if posts else 0 }}</h3>
+                            <small class="opacity-75">Generated Posts</small>
+                        </div>
+                        <i class="fas fa-newspaper fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-itu-blue text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1">{{ files|length if files else 0 }}</h3>
+                            <small class="opacity-75">Uploaded Files</small>
+                        </div>
+                        <i class="fas fa-file-alt fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1">{{ posts|selectattr("status", "equalto", "draft")|list|length if posts else 0 }}</h3>
+                            <small class="opacity-75">Draft Posts</small>
+                        </div>
+                        <i class="fas fa-edit fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1">{{ posts|selectattr("status", "equalto", "edited")|list|length if posts else 0 }}</h3>
+                            <small class="opacity-75">Edited Posts</small>
+                        </div>
+                        <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Tabs -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <ul class="nav nav-tabs card-header-tabs" id="historyTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="posts-tab" data-bs-toggle="tab" data-bs-target="#posts" 
+                                    type="button" role="tab" aria-controls="posts" aria-selected="true">
+                                <i class="fas fa-newspaper me-2"></i>Generated Posts
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="files-tab" data-bs-toggle="tab" data-bs-target="#files" 
+                                    type="button" role="tab" aria-controls="files" aria-selected="false">
+                                <i class="fas fa-folder-open me-2"></i>Uploaded Documents
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content" id="historyTabContent">
+                        <!-- Posts Tab -->
+                        <div class="tab-pane fade show active" id="posts" role="tabpanel" aria-labelledby="posts-tab">
+                            <div class="row mb-3">
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="searchPosts" placeholder="Search posts by topic or content...">
+                                </div>
+                                <div class="col-md-4">
+                                    <select class="form-select" id="filterPostStatus">
+                                        <option value="">All Status</option>
+                                        <option value="draft">Draft</option>
+                                        <option value="edited">Edited</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            {% if posts %}
+                                <div id="postsContainer">
+                                    {% for post in posts %}
+                                    <div class="post-item border rounded p-4 mb-3" data-status="{{ post.status }}">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <div class="flex-grow-1">
+                                                <h5 class="fw-semibold mb-2">{{ post.query[:80] }}{% if post.query|length > 80 %}...{% endif %}</h5>
+                                                <div class="d-flex align-items-center gap-3 text-muted small">
+                                                    <span>
+                                                        <i class="fas fa-calendar me-1"></i>
+                                                        {{ post.creation_date | format_datetime }}
+                                                    </span>
+                                                    <span class="badge bg-{{ 'primary' if post.status == 'draft' else 'success' if post.status == 'edited' else 'info' }}">
+                                                        {{ post.status.title() }}
+                                                    </span>
+                                                    <span>
+                                                        <i class="fas fa-palette me-1"></i>
+                                                        {{ post.tone.title() }}
+                                                    </span>
+                                                    <span>
+                                                        <i class="fas fa-ruler me-1"></i>
+                                                        {{ post.length.title() }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="btn-group" role="group">
+                                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="viewPost('{{ post.id }}')">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="editPost('{{ post.id }}')">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success btn-sm" onclick="copyPost('{{ post.id }}')">
+                                                    <i class="fas fa-copy"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="deletePost('{{ post.id }}')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="post-preview bg-light border rounded p-3 mb-3">
+                                            <div class="post-content">{{ post.generated_content[:300] }}{% if post.generated_content|length > 300 %}...{% endif %}</div>
+                                        </div>
+                                        
+                                        {% if post.rag_sources %}
+                                        <div class="d-flex align-items-center text-muted small">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            <span>Generated using content from: {{ post.rag_sources|join(', ') }}</span>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <div class="mb-4">
+                                        <i class="fas fa-newspaper text-muted" style="font-size: 4rem;"></i>
+                                    </div>
+                                    <h5 class="text-muted mb-3">No posts generated yet</h5>
+                                    <p class="text-muted mb-4">Start creating professional LinkedIn content with AI assistance</p>
+                                    <a href="{{ url_for('generate_page') }}" class="btn btn-success">
+                                        <i class="fas fa-magic me-2"></i>Generate Your First Post
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Files Tab -->
+                        <div class="tab-pane fade" id="files" role="tabpanel" aria-labelledby="files-tab">
+                            <div class="row mb-3">
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="searchFiles" placeholder="Search files by name or description...">
+                                </div>
+                                <div class="col-md-4">
+                                    <select class="form-select" id="filterFileType">
+                                        <option value="">All Types</option>
+                                        <option value="recommendation">Recommendations</option>
+                                        <option value="speech">Speeches</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            {% if files %}
+                                <div id="filesContainer">
+                                    {% for file in files %}
+                                    <div class="file-item border rounded p-4 mb-3" data-type="{{ file.file_type }}">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="d-flex align-items-center flex-grow-1">
+                                                <i class="fas fa-file-{{ 'pdf' if '.pdf' in file.filename else 'word' if '.doc' in file.filename else 'alt' }} fa-2x me-3 text-{{ 'danger' if '.pdf' in file.filename else 'primary' if '.doc' in file.filename else 'secondary' }}"></i>
+                                                <div class="flex-grow-1">
+                                                    <h6 class="fw-semibold mb-1">{{ file.filename }}</h6>
+                                                    <div class="d-flex align-items-center gap-3 text-muted small">
+                                                        <span>
+                                                            <i class="fas fa-calendar me-1"></i>
+                                                            {{ file.upload_date | format_datetime }}
+                                                        </span>
+                                                        <span class="badge bg-{{ 'warning' if file.file_type == 'recommendation' else 'info' }}">
+                                                            {{ file.file_type.title() }}
+                                                        </span>
+                                                        <span class="badge bg-{{ 'success' if file.processed else 'warning' }}">
+                                                            <i class="fas fa-{{ 'check' if file.processed else 'clock' }} me-1"></i>
+                                                            {{ 'Processed' if file.processed else 'Processing' }}
+                                                        </span>
+                                                    </div>
+                                                    {% if file.description %}
+                                                    <div class="text-muted small mt-1">{{ file.description }}</div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="btn-group" role="group">
+                                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="viewFile('{{ file.id }}')">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteFile('{{ file.id }}')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <div class="mb-4">
+                                        <i class="fas fa-folder-open text-muted" style="font-size: 4rem;"></i>
+                                    </div>
+                                    <h5 class="text-muted mb-3">No documents uploaded yet</h5>
+                                    <p class="text-muted mb-4">Upload your documents to start building your knowledge base</p>
+                                    <a href="{{ url_for('upload_page') }}" class="btn btn-primary">
+                                        <i class="fas fa-upload me-2"></i>Upload Your First Document
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Post Preview Modal -->
+<div class="modal fade" id="postModal" tabindex="-1" aria-labelledby="postModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="postModalLabel">Post Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="postDetails">
+                    <!-- Post details will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" id="copyFullPost">
+                    <i class="fas fa-copy me-2"></i>Copy to Clipboard
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Search and filter functionality
+    const searchPosts = document.getElementById('searchPosts');
+    const filterPostStatus = document.getElementById('filterPostStatus');
+    const searchFiles = document.getElementById('searchFiles');
+    const filterFileType = document.getElementById('filterFileType');
+    
+    if (searchPosts) {
+        searchPosts.addEventListener('input', filterPosts);
+        filterPostStatus.addEventListener('change', filterPosts);
+    }
+    
+    if (searchFiles) {
+        searchFiles.addEventListener('input', filterFiles);
+        filterFileType.addEventListener('change', filterFiles);
+    }
+});
+
+function filterPosts() {
+    const searchTerm = document.getElementById('searchPosts').value.toLowerCase();
+    const statusFilter = document.getElementById('filterPostStatus').value;
+    const posts = document.querySelectorAll('.post-item');
+    
+    posts.forEach(post => {
+        const content = post.textContent.toLowerCase();
+        const status = post.dataset.status;
+        
+        const matchesSearch = content.includes(searchTerm);
+        const matchesStatus = !statusFilter || status === statusFilter;
+        
+        if (matchesSearch && matchesStatus) {
+            post.style.display = 'block';
+        } else {
+            post.style.display = 'none';
+        }
+    });
+}
+
+function filterFiles() {
+    const searchTerm = document.getElementById('searchFiles').value.toLowerCase();
+    const typeFilter = document.getElementById('filterFileType').value;
+    const files = document.querySelectorAll('.file-item');
+    
+    files.forEach(file => {
+        const content = file.textContent.toLowerCase();
+        const type = file.dataset.type;
+        
+        const matchesSearch = content.includes(searchTerm);
+        const matchesType = !typeFilter || type === typeFilter;
+        
+        if (matchesSearch && matchesType) {
+            file.style.display = 'block';
+        } else {
+            file.style.display = 'none';
+        }
+    });
+}
+
+function viewPost(postId) {
+    // Show post in modal
+    console.log('Viewing post:', postId);
+}
+
+function editPost(postId) {
+    // Redirect to edit page or show inline editor
+    console.log('Editing post:', postId);
+}
+
+function copyPost(postId) {
+    // Copy post content to clipboard
+    console.log('Copying post:', postId);
+}
+
+function deletePost(postId) {
+    if (confirm('Are you sure you want to delete this post?')) {
+        console.log('Deleting post:', postId);
+    }
+}
+
+function viewFile(fileId) {
+    // Show file preview in modal
+    console.log('Viewing file:', fileId);
+}
+
+function deleteFile(fileId) {
+    if (confirm('Are you sure you want to delete this file?')) {
+        console.log('Deleting file:', fileId);
+    }
+}
+</script>
+{% endblock %}

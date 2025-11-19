@@ -1,0 +1,215 @@
+{% extends "base_minimal.html" %}
+
+{% block title %}Upload - PostPerfect{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <!-- Page Title -->
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="font-size: 32px; font-weight: 600; margin-bottom: 10px;">Upload Documents</h1>
+        <p style="color: rgba(0, 158, 219, 0.7); font-size: 18px;">Add context to improve your posts</p>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="card">
+        <form id="uploadForm" enctype="multipart/form-data">
+            <!-- File Input -->
+            <div class="form-group">
+                <label for="file" class="form-label">Select File</label>
+                <input 
+                    type="file" 
+                    class="form-control" 
+                    id="file" 
+                    name="file" 
+                    accept=".pdf,.docx,.txt,.rtf"
+                    required
+                    style="padding: 15px; border: 2px dashed rgba(0, 158, 219, 0.3); background: rgba(0, 158, 219, 0.02);"
+                >
+                <div style="font-size: 14px; color: rgba(0, 158, 219, 0.6); margin-top: 8px;">
+                    Supported: PDF, DOCX, TXT, RTF
+                </div>
+            </div>
+
+            <!-- File Type -->
+            <div class="form-group">
+                <label for="fileType" class="form-label">Document Type</label>
+                <select class="form-control" id="fileType" name="file_type" required>
+                    <option value="">Select type...</option>
+                    <option value="document">General Document</option>
+                    <option value="recommendation">Recommendation</option>
+                    <option value="speech">Speech</option>
+                    <option value="report">Report</option>
+                </select>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+                <label for="description" class="form-label">Description (Optional)</label>
+                <textarea 
+                    class="form-control" 
+                    id="description" 
+                    name="description" 
+                    rows="3"
+                    placeholder="Brief description of the document..."
+                ></textarea>
+            </div>
+
+            <!-- Upload Button -->
+            <button type="submit" class="btn" style="width: 100%; font-size: 18px; padding: 15px;">
+                Upload Document
+            </button>
+        </form>
+
+        <!-- Loading State -->
+        <div id="uploadLoading" style="display: none; text-align: center; margin-top: 30px;">
+            <div style="color: #009EDB; margin-bottom: 15px;">
+                <div style="display: inline-block; width: 20px; height: 20px; border: 2px solid rgba(0, 158, 219, 0.3); border-radius: 50%; border-top-color: #009EDB; animation: spin 1s ease-in-out infinite;"></div>
+            </div>
+            <p style="color: rgba(0, 158, 219, 0.7);">Processing document...</p>
+        </div>
+
+        <!-- Success Message -->
+        <div id="uploadSuccess" style="display: none; text-align: center; margin-top: 30px;">
+            <div style="color: #009EDB; font-size: 48px; margin-bottom: 15px;">✓</div>
+            <p style="color: #009EDB; font-weight: 600;">Document uploaded successfully!</p>
+        </div>
+    </div>
+
+    <!-- Uploaded Documents Management -->
+    <div class="card">
+        <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 20px;">Uploaded Documents</h3>
+        <div id="recentFiles">
+            <div style="text-align: center; color: rgba(0, 158, 219, 0.6); padding: 20px;">
+                No documents uploaded yet
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('uploadForm');
+    const loading = document.getElementById('uploadLoading');
+    const success = document.getElementById('uploadSuccess');
+    
+    // Load recent files
+    loadRecentFiles();
+    
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(form);
+        
+        if (!formData.get('file') || !formData.get('file_type')) {
+            alert('Please select a file and document type');
+            return;
+        }
+        
+        // Show loading
+        loading.style.display = 'block';
+        success.style.display = 'none';
+        
+        try {
+            const response = await fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || 'Upload failed');
+            }
+            
+            const result = await response.json();
+            
+            // Show success
+            loading.style.display = 'none';
+            success.style.display = 'block';
+            
+            // Reset form
+            form.reset();
+            
+            // Reload recent files
+            setTimeout(() => {
+                loadRecentFiles();
+                success.style.display = 'none';
+            }, 2000);
+            
+        } catch (error) {
+            loading.style.display = 'none';
+            alert('Error: ' + error.message);
+        }
+    });
+    
+    function loadRecentFiles() {
+        fetch('/api/files')
+            .then(r => r.json())
+            .then(data => {
+                const container = document.getElementById('recentFiles');
+                if (data.files && data.files.length > 0) {
+                    // Sort by upload date (newest first)
+                    const sortedFiles = data.files.sort((a, b) => 
+                        new Date(b.upload_date) - new Date(a.upload_date)
+                    );
+                    
+                    container.innerHTML = sortedFiles.map(file => `
+                        <div style="padding: 15px; border-bottom: 1px solid rgba(0, 158, 219, 0.1); display: flex; justify-content: space-between; align-items: center;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: 500; color: #009EDB; margin-bottom: 5px;">${file.filename || 'Document'}</div>
+                                <div style="display: flex; gap: 15px; font-size: 13px;">
+                                    <span style="color: rgba(0, 158, 219, 0.6);">${file.file_type || 'Unknown'}</span>
+                                    <span style="color: rgba(0, 158, 219, 0.5);">${new Date(file.upload_date).toLocaleDateString()}</span>
+                                    ${file.file_size ? `<span style="color: rgba(0, 158, 219, 0.5);">${(file.file_size / 1024).toFixed(1)} KB</span>` : ''}
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button onclick="deleteFile('${file.id}', '${file.filename}')" 
+                                    style="background: transparent; border: 1px solid #e74c3c; color: #e74c3c; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; transition: all 0.2s;"
+                                    onmouseover="this.style.background='#e74c3c'; this.style.color='white';"
+                                    onmouseout="this.style.background='transparent'; this.style.color='#e74c3c';">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div style="text-align: center; color: rgba(0, 158, 219, 0.6); padding: 20px;">No documents uploaded yet</div>';
+                }
+            })
+            .catch(() => {
+                document.getElementById('recentFiles').innerHTML = '<div style="text-align: center; color: rgba(0, 158, 219, 0.6); padding: 20px;">Unable to load documents</div>';
+            });
+    }
+    
+    function deleteFile(fileId, filename) {
+        if (!confirm(`Are you sure you want to delete "${filename}"?`)) {
+            return;
+        }
+        
+        fetch(`/api/files/${fileId}`, {
+            method: 'DELETE'
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success || data.message) {
+                // Reload files list
+                loadRecentFiles();
+            } else {
+                alert('Error: ' + (data.error || 'Failed to delete file'));
+            }
+        })
+        .catch(error => {
+            alert('Error: ' + error.message);
+        });
+    }
+});
+</script>
+{% endblock %}

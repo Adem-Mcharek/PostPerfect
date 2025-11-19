@@ -1,0 +1,217 @@
+{% extends "base_minimal.html" %}
+
+{% block title %}History - PostPerfect{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+    <!-- Page Title -->
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="font-size: 32px; font-weight: 600; margin-bottom: 10px;">Post History</h1>
+        <p style="color: rgba(0, 158, 219, 0.7); font-size: 18px;">Your generated posts</p>
+    </div>
+
+    <!-- Posts Container -->
+    <div id="postsContainer">
+        <div style="text-align: center; color: rgba(0, 158, 219, 0.6); padding: 40px;">
+            <div style="font-size: 48px; margin-bottom: 20px;">📝</div>
+            <p>Loading your posts...</p>
+        </div>
+    </div>
+
+    <!-- Load More Button -->
+    <div id="loadMoreContainer" style="text-align: center; margin-top: 30px; display: none;">
+        <button id="loadMoreBtn" class="btn-outline">Load More</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentPage = 0;
+    const postsPerPage = 10;
+    
+    loadPosts();
+    
+    document.getElementById('loadMoreBtn').addEventListener('click', loadPosts);
+    
+    function loadPosts() {
+        fetch(`/api/posts?limit=${postsPerPage}&offset=${currentPage * postsPerPage}`)
+            .then(r => r.json())
+            .then(data => {
+                const container = document.getElementById('postsContainer');
+                
+                if (data.posts && data.posts.length > 0) {
+                    if (currentPage === 0) {
+                        container.innerHTML = '';
+                    }
+                    
+                    data.posts.forEach(post => {
+                        const postElement = createPostElement(post);
+                        container.appendChild(postElement);
+                    });
+                    
+                    currentPage++;
+                    
+                    // Show load more button if there might be more posts
+                    if (data.posts.length === postsPerPage) {
+                        document.getElementById('loadMoreContainer').style.display = 'block';
+                    } else {
+                        document.getElementById('loadMoreContainer').style.display = 'none';
+                    }
+                } else if (currentPage === 0) {
+                    container.innerHTML = `
+                        <div style="text-align: center; color: rgba(0, 158, 219, 0.6); padding: 40px;">
+                            <div style="font-size: 48px; margin-bottom: 20px;">📝</div>
+                            <p>No posts generated yet</p>
+                            <a href="/generate" class="btn" style="margin-top: 20px;">Generate Your First Post</a>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                document.getElementById('postsContainer').innerHTML = `
+                    <div style="text-align: center; color: rgba(0, 158, 219, 0.6); padding: 40px;">
+                        <p>Unable to load posts</p>
+                    </div>
+                `;
+            });
+    }
+    
+    function createPostElement(post) {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.style.marginBottom = '20px';
+        
+        const date = new Date(post.creation_date).toLocaleDateString();
+        const prompt = post.prompt || post.query || 'No prompt available';
+        const content = post.generated_content || post.content || 'No content available';
+        
+        div.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                <div>
+                    <div style="font-weight: 600; color: #009EDB; margin-bottom: 5px;">
+                        ${prompt.length > 80 ? prompt.substring(0, 80) + '...' : prompt}
+                    </div>
+                    <div style="font-size: 14px; color: rgba(0, 158, 219, 0.6);">
+                        ${date} • ${post.tone || 'Professional'} • ${post.length || 'Medium'}
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="copyPost('${post.id}')" class="btn-outline" style="padding: 6px 12px; font-size: 14px;">Copy</button>
+                    <button onclick="deletePost('${post.id}')" class="btn-outline" style="padding: 6px 12px; font-size: 14px; color: #009EDB; border-color: #009EDB;">Delete</button>
+                </div>
+            </div>
+            <div style="background: rgba(0, 158, 219, 0.05); padding: 15px; border-radius: 6px; border: 1px solid rgba(0, 158, 219, 0.2); white-space: pre-wrap; line-height: 1.6;">
+                ${content}
+            </div>
+            ${buildSourcesSection(post)}
+        `;
+        
+        return div;
+    }
+    
+    function buildSourcesSection(post) {
+        const allSources = post.all_sources || [];
+        
+        if (allSources.length === 0) {
+            return '';
+        }
+        
+        // Deduplicate document sources
+        const docSourcesMap = new Map();
+        const docSources = allSources.filter(s => s.type === 'document');
+        docSources.forEach(source => {
+            const key = source.filename + source.file_type;
+            if (!docSourcesMap.has(key)) {
+                docSourcesMap.set(key, source);
+            }
+        });
+        const uniqueDocSources = Array.from(docSourcesMap.values());
+        
+        // Deduplicate research sources
+        const resSourcesMap = new Map();
+        const resSources = allSources.filter(s => s.type === 'research');
+        resSources.forEach(source => {
+            const key = source.title + source.url;
+            if (!resSourcesMap.has(key)) {
+                resSourcesMap.set(key, source);
+            }
+        });
+        const uniqueResSources = Array.from(resSourcesMap.values());
+        
+        let sourcesHTML = '<div style="margin-top: 15px; border-top: 1px solid rgba(0, 158, 219, 0.2); padding-top: 15px;">';
+        sourcesHTML += '<details style="cursor: pointer;">';
+        sourcesHTML += '<summary style="font-size: 12px; font-weight: 600; color: #009EDB; user-select: none; outline: none; margin-bottom: 10px;">📚 Sources Referenced</summary>';
+        
+        // Document sources
+        if (uniqueDocSources.length > 0) {
+            sourcesHTML += '<div style="margin-top: 10px; margin-bottom: 10px; font-size: 12px;">';
+            sourcesHTML += '<div style="color: rgba(0, 158, 219, 0.8); font-weight: 500; margin-bottom: 5px;">📄 Documents:</div>';
+            uniqueDocSources.forEach(source => {
+                sourcesHTML += `
+                    <div style="padding: 8px 12px; background: rgba(0, 158, 219, 0.05); border-radius: 4px; margin-bottom: 5px; border-left: 2px solid #009EDB;">
+                        <strong>${source.filename}</strong> <span style="color: rgba(0, 158, 219, 0.6); font-size: 11px;">(${source.file_type})</span>
+                    </div>
+                `;
+            });
+            sourcesHTML += '</div>';
+        }
+        
+        // Research sources with links
+        if (uniqueResSources.length > 0) {
+            sourcesHTML += '<div style="font-size: 12px;">';
+            sourcesHTML += '<div style="color: rgba(0, 158, 219, 0.8); font-weight: 500; margin-bottom: 5px;">🔍 Research:</div>';
+            uniqueResSources.forEach(source => {
+                const linkHTML = source.url 
+                    ? `<a href="${source.url}" target="_blank" style="color: #009EDB; text-decoration: none; font-weight: 500;">→ ${source.title}</a>`
+                    : `<span style="color: #009EDB; font-weight: 500;">→ ${source.title}</span>`;
+                sourcesHTML += `
+                    <div style="padding: 8px 12px; background: rgba(0, 158, 219, 0.05); border-radius: 4px; margin-bottom: 5px; border-left: 2px solid #009EDB;">
+                        ${linkHTML}
+                        <span style="color: rgba(0, 158, 219, 0.6); font-size: 11px;"> • ${source.source}</span>
+                    </div>
+                `;
+            });
+            sourcesHTML += '</div>';
+        }
+        
+        sourcesHTML += '</details></div>';
+        return sourcesHTML;
+    }
+    
+    window.copyPost = function(postId) {
+        fetch(`/api/posts/${postId}`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.generated_content || data.content) {
+                    navigator.clipboard.writeText(data.generated_content || data.content).then(() => {
+                        // Find the copy button and update it
+                        const buttons = document.querySelectorAll('button');
+                        buttons.forEach(btn => {
+                            if (btn.textContent === 'Copy' && btn.onclick.toString().includes(postId)) {
+                                btn.textContent = 'Copied!';
+                                setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+                            }
+                        });
+                    });
+                }
+            })
+            .catch(error => alert('Failed to copy post'));
+    };
+    
+    window.deletePost = function(postId) {
+        if (confirm('Are you sure you want to delete this post?')) {
+            fetch(`/api/posts/${postId}`, { method: 'DELETE' })
+                .then(r => r.json())
+                .then(data => {
+                    // Reload posts
+                    currentPage = 0;
+                    loadPosts();
+                })
+                .catch(error => alert('Failed to delete post'));
+        }
+    };
+});
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base_minimal.html" %}
+
+{% block title %}PostPerfect - AI LinkedIn Generator{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; text-align: center;">
+    <!-- Hero Section -->
+    <div style="margin-bottom: 60px;">
+        <h1 style="font-size: 48px; font-weight: 700; margin-bottom: 20px; line-height: 1.2;">
+            AI-Powered LinkedIn<br>Content Generator
+        </h1>
+        <p style="font-size: 20px; color: rgba(0, 158, 219, 0.7); margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto;">
+            Create engaging professional posts using document context, research, and AI
+        </p>
+        <a href="{{ url_for('generate_page') }}" class="btn" style="font-size: 18px; padding: 15px 30px;">
+            Start Generating
+        </a>
+    </div>
+
+    <!-- Features Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 60px;">
+        <div class="card" style="text-align: center; padding: 40px 30px;">
+            <div style="font-size: 32px; margin-bottom: 20px;">✨</div>
+            <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 15px;">Prompt-Based</h3>
+            <p style="color: rgba(0, 158, 219, 0.7);">Write detailed prompts to generate exactly what you want</p>
+        </div>
+        
+        <div class="card" style="text-align: center; padding: 40px 30px;">
+            <div style="font-size: 32px; margin-bottom: 20px;">📚</div>
+            <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 15px;">Document Context</h3>
+            <p style="color: rgba(0, 158, 219, 0.7);">Ground posts in your uploaded documents and expertise</p>
+        </div>
+        
+        <div class="card" style="text-align: center; padding: 40px 30px;">
+            <div style="font-size: 32px; margin-bottom: 20px;">🔍</div>
+            <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 15px;">Research Enhanced</h3>
+            <p style="color: rgba(0, 158, 219, 0.7);">Enriched with current context and insights</p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+        <a href="{{ url_for('generate_page') }}" class="btn">Generate Post</a>
+        <a href="{{ url_for('upload_page') }}" class="btn-outline">Upload Documents</a>
+        <a href="{{ url_for('history_page') }}" class="btn-outline">View History</a>
+    </div>
+</div>
+{% endblock %}

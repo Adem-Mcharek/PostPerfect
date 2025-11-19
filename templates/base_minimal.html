@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}PostPerfect{% endblock %}</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #FFFFFF;
+            color: #009EDB;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        .header {
+            border-bottom: 1px solid rgba(0, 158, 219, 0.2);
+            padding: 20px 0;
+            background: #FFFFFF;
+        }
+        
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 600;
+            color: #009EDB;
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: #009EDB;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.2s;
+        }
+        
+        .nav-links a:hover,
+        .nav-links a.active {
+            opacity: 0.7;
+        }
+        
+        /* Main Content */
+        .main {
+            min-height: calc(100vh - 140px);
+            padding: 40px 0;
+        }
+        
+        /* Buttons */
+        .btn {
+            background: #009EDB;
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.2s;
+        }
+        
+        .btn:hover {
+            background: #0088CC;
+            color: #FFFFFF;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: #009EDB;
+            border: 1px solid #009EDB;
+        }
+        
+        .btn-outline:hover {
+            background: #009EDB;
+            color: #FFFFFF;
+        }
+        
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #009EDB;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(0, 158, 219, 0.3);
+            border-radius: 6px;
+            font-size: 16px;
+            color: #009EDB;
+            background: #FFFFFF;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #009EDB;
+        }
+        
+        /* Cards */
+        .card {
+            background: #FFFFFF;
+            border: 1px solid rgba(0, 158, 219, 0.2);
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        
+        /* Alerts */
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 158, 219, 0.3);
+            background: rgba(0, 158, 219, 0.05);
+            color: #009EDB;
+        }
+        
+        /* Footer */
+        .footer {
+            border-top: 1px solid rgba(0, 158, 219, 0.2);
+            padding: 20px 0;
+            text-align: center;
+            color: rgba(0, 158, 219, 0.6);
+            font-size: 14px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .nav-links {
+                gap: 20px;
+            }
+            
+            .container {
+                padding: 0 15px;
+            }
+        }
+    </style>
+    
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="{{ url_for('index') }}" class="logo">PostPerfect</a>
+                <ul class="nav-links">
+                    <li><a href="{{ url_for('presentation') }}" class="{{ 'active' if request.endpoint == 'presentation' }}">About</a></li>
+                    <li><a href="{{ url_for('generate_page') }}" class="{{ 'active' if request.endpoint == 'generate_page' }}">Generate</a></li>
+                    <li><a href="{{ url_for('upload_page') }}" class="{{ 'active' if request.endpoint == 'upload_page' }}">Upload</a></li>
+                    <li><a href="{{ url_for('history_page') }}" class="{{ 'active' if request.endpoint == 'history_page' }}">History</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            PostPerfect - AI-Powered LinkedIn Content Generator
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

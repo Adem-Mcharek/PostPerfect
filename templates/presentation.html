@@ -1,0 +1,401 @@
+{% extends "base_minimal.html" %}
+
+{% block title %}PostPerfect - AI LinkedIn Post Generator{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto; padding: 20px;">
+    <!-- Header -->
+    <div style="text-align: center; margin-bottom: 50px; padding: 40px 20px;">
+        <h1 style="font-size: 2.5rem; font-weight: 700; color: #009EDB; margin-bottom: 15px;">
+            ✨ PostPerfect
+        </h1>
+        <p style="font-size: 1.3rem; color: rgba(0, 158, 219, 0.7);">
+            AI-Powered LinkedIn Post Generation
+        </p>
+    </div>
+
+    <!-- Problem Section -->
+    <div style="background: white; border-radius: 12px; padding: 40px; margin-bottom: 30px; border-left: 5px solid #009EDB;">
+        <h2 style="font-size: 1.8rem; color: #009EDB; margin-bottom: 20px;">The Challenge</h2>
+        <ul style="font-size: 1.05rem; line-height: 1.8; color: #333;">
+            <li style="margin-bottom: 10px;">❌ Creating engaging LinkedIn posts takes time and effort</li>
+            <li style="margin-bottom: 10px;">❌ Maintaining consistent tone and quality across posts</li>
+            <li style="margin-bottom: 10px;">❌ Finding the right words for professional content</li>
+            <li style="margin-bottom: 10px;">❌ Personalizing posts with your own knowledge and experience</li>
+        </ul>
+    </div>
+
+    <!-- Solution Section -->
+    <div style="background: white; border-radius: 12px; padding: 40px; margin-bottom: 30px; border-left: 5px solid #009EDB;">
+        <h2 style="font-size: 1.8rem; color: #009EDB; margin-bottom: 30px;">Our Solution</h2>
+        
+        <!-- Pipeline -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            <!-- Step 1 -->
+            <div style="display: flex; gap: 20px; align-items: flex-start;">
+                <div style="min-width: 50px; height: 50px; background: #009EDB; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.3rem;">
+                    1
+                </div>
+                <div>
+                    <h3 style="font-size: 1.2rem; color: #009EDB; margin-bottom: 8px;">📝 You Enter a Prompt</h3>
+                    <p style="color: #666; font-size: 1rem;">Tell us what you want to write about in your LinkedIn post</p>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div style="display: flex; gap: 20px; align-items: flex-start;">
+                <div style="min-width: 50px; height: 50px; background: #009EDB; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.3rem;">
+                    2
+                </div>
+                <div>
+                    <h3 style="font-size: 1.2rem; color: #009EDB; margin-bottom: 8px;">🔍 We Retrieve Your Knowledge</h3>
+                    <p style="color: #666; font-size: 1rem;">RAG searches through your uploaded documents for relevant context</p>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div style="display: flex; gap: 20px; align-items: flex-start;">
+                <div style="min-width: 50px; height: 50px; background: #009EDB; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.3rem;">
+                    3
+                </div>
+                <div>
+                    <h3 style="font-size: 1.2rem; color: #009EDB; margin-bottom: 8px;">🎓 We Learn Your Style</h3>
+                    <p style="color: #666; font-size: 1rem;">Few-shot learning analyzes example posts to match your tone</p>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div style="display: flex; gap: 20px; align-items: flex-start;">
+                <div style="min-width: 50px; height: 50px; background: #009EDB; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.3rem;">
+                    4
+                </div>
+                <div>
+                    <h3 style="font-size: 1.2rem; color: #009EDB; margin-bottom: 8px;">🚀 We Generate & Enhance</h3>
+                    <p style="color: #666; font-size: 1rem;">Azure AI creates a polished post with proper formatting, hashtags, and CTA</p>
+                </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div style="display: flex; gap: 20px; align-items: flex-start;">
+                <div style="min-width: 50px; height: 50px; background: #009EDB; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.3rem;">
+                    5
+                </div>
+                <div>
+                    <h3 style="font-size: 1.2rem; color: #009EDB; margin-bottom: 8px;">✅ You Get a Ready-to-Share Post</h3>
+                    <p style="color: #666; font-size: 1rem;">Professional LinkedIn post ready for immediate publication</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Features -->
+    <div style="background: white; border-radius: 12px; padding: 40px; margin-bottom: 30px; border-left: 5px solid #009EDB;">
+        <h2 style="font-size: 1.8rem; color: #009EDB; margin-bottom: 25px;">Key Features</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <!-- Feature 1 -->
+            <div style="padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <div style="font-size: 2rem; margin-bottom: 10px;">🎯</div>
+                <h3 style="color: #009EDB; font-weight: 600; margin-bottom: 8px;">Multiple Tones</h3>
+                <p style="color: #666; font-size: 0.95rem;">Professional, Casual, Enthusiastic, Informative</p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div style="padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <div style="font-size: 2rem; margin-bottom: 10px;">📚</div>
+                <h3 style="color: #009EDB; font-weight: 600; margin-bottom: 8px;">RAG Integration</h3>
+                <p style="color: #666; font-size: 0.95rem;">Upload your documents for personalized context</p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div style="padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <div style="font-size: 2rem; margin-bottom: 10px;">⚡</div>
+                <h3 style="color: #009EDB; font-weight: 600; margin-bottom: 8px;">Instant Generation</h3>
+                <p style="color: #666; font-size: 0.95rem;">Get quality posts in seconds</p>
+            </div>
+
+            <!-- Feature 4 -->
+            <div style="padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <div style="font-size: 2rem; margin-bottom: 10px;">🎨</div>
+                <h3 style="color: #009EDB; font-weight: 600; margin-bottom: 8px;">Smart Formatting</h3>
+                <p style="color: #666; font-size: 0.95rem;">Hashtags, emojis, and CTAs included</p>
+            </div>
+
+            <!-- Feature 5 -->
+            <div style="padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <div style="font-size: 2rem; margin-bottom: 10px;">🔄</div>
+                <h3 style="color: #009EDB; font-weight: 600; margin-bottom: 8px;">Works Without Azure</h3>
+                <p style="color: #666; font-size: 0.95rem;">Smart templates ensure quality posts always</p>
+            </div>
+
+            <!-- Feature 6 -->
+            <div style="padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <div style="font-size: 2rem; margin-bottom: 10px;">📊</div>
+                <h3 style="color: #009EDB; font-weight: 600; margin-bottom: 8px;">History Tracking</h3>
+                <p style="color: #666; font-size: 0.95rem;">View and manage all generated posts</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Workflow Diagram -->
+    <div style="background: linear-gradient(135deg, #f0f8ff 0%, #e6f7ff 100%); border-radius: 12px; padding: 40px; margin-bottom: 30px; border: 2px solid #009EDB;">
+        <h2 style="font-size: 1.8rem; color: #009EDB; margin-bottom: 40px; text-align: center;">How PostPerfect Works</h2>
+        
+        <!-- Parallel workflow -->
+        <div style="position: relative; margin-bottom: 50px; height: 540px;">
+            
+            <!-- Row 1: Step 1 -->
+            <div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); text-align: center; z-index: 3;">
+                <div style="background: linear-gradient(135deg, #009EDB 0%, #0088CC 100%); color: white; width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 2.2rem; box-shadow: 0 6px 20px rgba(0, 158, 219, 0.4);">
+                    1
+                </div>
+                <p style="font-weight: 700; color: #009EDB; font-size: 1rem; margin: 0;">Write Prompt</p>
+                <p style="color: #666; font-size: 0.85rem; margin: 5px 0 0 0;">Your idea</p>
+            </div>
+            
+            <!-- Branching arrows from Step 1 to Steps 2 & 3 -->
+            <svg style="position: absolute; top: 80px; left: 50%; transform: translateX(-50%); width: 400px; height: 80px; z-index: 1;" viewBox="0 0 400 80">
+                <!-- Left arrow to Step 2 -->
+                <path d="M 200 10 L 100 60" stroke="#009EDB" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+                <!-- Right arrow to Step 3 -->
+                <path d="M 200 10 L 300 60" stroke="#009EDB" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#009EDB"/>
+                    </marker>
+                </defs>
+            </svg>
+            
+            <!-- Row 2: Steps 2 & 3 in parallel -->
+            <div style="position: absolute; top: 140px; left: 50%; transform: translateX(-50%); width: 500px; display: flex; justify-content: space-between; z-index: 3;">
+                
+                <!-- Step 2 -->
+                <div style="text-align: center;">
+                    <div style="background: linear-gradient(135deg, #009EDB 0%, #0088CC 100%); color: white; width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 2.2rem; box-shadow: 0 6px 20px rgba(0, 158, 219, 0.4);">
+                        2
+                    </div>
+                    <p style="font-weight: 700; color: #009EDB; font-size: 1rem; margin: 0;">Search Docs</p>
+                    <p style="color: #666; font-size: 0.85rem; margin: 5px 0 0 0;">Your knowledge</p>
+                </div>
+                
+                <!-- Step 3 -->
+                <div style="text-align: center;">
+                    <div style="background: linear-gradient(135deg, #009EDB 0%, #0088CC 100%); color: white; width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 2.2rem; box-shadow: 0 6px 20px rgba(0, 158, 219, 0.4);">
+                        3
+                    </div>
+                    <p style="font-weight: 700; color: #009EDB; font-size: 1rem; margin: 0;">Gather Context</p>
+                    <p style="color: #666; font-size: 0.85rem; margin: 5px 0 0 0;">Style + Research</p>
+                </div>
+            </div>
+            
+            <!-- Converging arrows from Steps 2 & 3 to Step 4 -->
+            <svg style="position: absolute; top: 220px; left: 50%; transform: translateX(-50%); width: 400px; height: 80px; z-index: 1;" viewBox="0 0 400 80">
+                <!-- Left arrow from Step 2 -->
+                <path d="M 100 10 L 150 60" stroke="#009EDB" stroke-width="3" fill="none" marker-end="url(#arrowhead2)"/>
+                <!-- Right arrow from Step 3 -->
+                <path d="M 300 10 L 250 60" stroke="#009EDB" stroke-width="3" fill="none" marker-end="url(#arrowhead2)"/>
+                <defs>
+                    <marker id="arrowhead2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#009EDB"/>
+                    </marker>
+                </defs>
+            </svg>
+            
+            <!-- Row 3: Step 4 -->
+            <div style="position: absolute; top: 280px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 3;">
+                <div style="background: linear-gradient(135deg, #009EDB 0%, #0088CC 100%); color: white; width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 2.2rem; box-shadow: 0 6px 20px rgba(0, 158, 219, 0.4);">
+                    4
+                </div>
+                <p style="font-weight: 700; color: #009EDB; font-size: 1rem; margin: 0;">AI Generates</p>
+                <p style="color: #666; font-size: 0.85rem; margin: 5px 0 0 0;">Your post</p>
+            </div>
+            
+            <!-- Vertical arrow from Step 4 to Step 5 -->
+            <svg style="position: absolute; top: 360px; left: 50%; transform: translateX(-50%); width: 20px; height: 60px; z-index: 1;" viewBox="0 0 20 60">
+                <path d="M 10 5 L 10 50" stroke="#009EDB" stroke-width="3" fill="none" marker-end="url(#arrowhead4)"/>
+                <defs>
+                    <marker id="arrowhead4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#009EDB"/>
+                    </marker>
+                </defs>
+            </svg>
+            
+            <!-- Row 4: Step 5 -->
+            <div style="position: absolute; top: 420px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 3;">
+                <div style="background: linear-gradient(135deg, #009EDB 0%, #0088CC 100%); color: white; width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 2.2rem; box-shadow: 0 6px 20px rgba(0, 158, 219, 0.4);">
+                    5
+                </div>
+                <p style="font-weight: 700; color: #009EDB; font-size: 1rem; margin: 0;">Ready to Share</p>
+                <p style="color: #666; font-size: 0.85rem; margin: 5px 0 0 0;">With sources</p>
+            </div>
+        </div>
+        
+        <!-- Technology breakdown below -->
+        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin-top: 40px;">
+            
+            <!-- Tech 1 -->
+            <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #009EDB; box-shadow: 0 2px 8px rgba(0, 158, 219, 0.1);">
+                <p style="font-weight: 700; color: #009EDB; margin: 0 0 8px 0; font-size: 0.9rem;">Input</p>
+                <p style="color: #666; font-size: 0.8rem; margin: 0; line-height: 1.4;">User writes what they want to create</p>
+            </div>
+            
+            <!-- Tech 2 -->
+            <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #009EDB; box-shadow: 0 2px 8px rgba(0, 158, 219, 0.1);">
+                <p style="font-weight: 700; color: #009EDB; margin: 0 0 8px 0; font-size: 0.9rem;">RAG System</p>
+                <p style="color: #666; font-size: 0.8rem; margin: 0; line-height: 1.4;">Searches uploaded documents for context</p>
+            </div>
+            
+            <!-- Tech 3 -->
+            <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #009EDB; box-shadow: 0 2px 8px rgba(0, 158, 219, 0.1);">
+                <p style="font-weight: 700; color: #009EDB; margin: 0 0 8px 0; font-size: 0.9rem;">Enrichment</p>
+                <p style="color: #666; font-size: 0.8rem; margin: 0; line-height: 1.4;">Few-shot learning + web research</p>
+            </div>
+            
+            <!-- Tech 4 -->
+            <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #009EDB; box-shadow: 0 2px 8px rgba(0, 158, 219, 0.1);">
+                <p style="font-weight: 700; color: #009EDB; margin: 0 0 8px 0; font-size: 0.9rem;">Azure OpenAI</p>
+                <p style="color: #666; font-size: 0.8rem; margin: 0; line-height: 1.4;">Generates professional post content</p>
+            </div>
+            
+            <!-- Tech 5 -->
+            <div style="background: white; padding: 20px; border-radius: 8px; border-left: 4px solid #009EDB; box-shadow: 0 2px 8px rgba(0, 158, 219, 0.1);">
+                <p style="font-weight: 700; color: #009EDB; margin: 0 0 8px 0; font-size: 0.9rem;">Sources</p>
+                <p style="color: #666; font-size: 0.8rem; margin: 0; line-height: 1.4;">Tracked and referenced automatically</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technology Stack -->
+    <div style="background: white; border-radius: 12px; padding: 40px; margin-bottom: 30px; border-left: 5px solid #009EDB;">
+        <h2 style="font-size: 1.8rem; color: #009EDB; margin-bottom: 25px;">Technology Stack</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                <div style="font-size: 1.5rem; margin-bottom: 8px;">🤖</div>
+                <p style="color: #009EDB; font-weight: 600;">Azure OpenAI</p>
+                <p style="font-size: 0.9rem; color: #666;">AI Post Generation</p>
+            </div>
+
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                <div style="font-size: 1.5rem; margin-bottom: 8px;">📚</div>
+                <p style="color: #009EDB; font-weight: 600;">ChromaDB</p>
+                <p style="font-size: 0.9rem; color: #666;">Vector Database (RAG)</p>
+            </div>
+
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                <div style="font-size: 1.5rem; margin-bottom: 8px;">🔍</div>
+                <p style="color: #009EDB; font-weight: 600;">Sentence Transformers</p>
+                <p style="font-size: 0.9rem; color: #666;">Embeddings</p>
+            </div>
+
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                <div style="font-size: 1.5rem; margin-bottom: 8px;">🐍</div>
+                <p style="color: #009EDB; font-weight: 600;">Flask</p>
+                <p style="font-size: 0.9rem; color: #666;">Web Framework</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Impact Stats -->
+    <div style="background: white; border-radius: 12px; padding: 40px; margin-bottom: 30px; border-left: 5px solid #009EDB;">
+        <h2 style="font-size: 1.8rem; color: #009EDB; margin-bottom: 25px;">Impact</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            <div style="text-align: center;">
+                <div style="font-size: 2.5rem; color: #009EDB; font-weight: 700; margin-bottom: 10px;">
+                    &lt;1s
+                </div>
+                <p style="color: #666; font-size: 1rem;">Post Generation Time</p>
+            </div>
+
+            <div style="text-align: center;">
+                <div style="font-size: 2.5rem; color: #009EDB; font-weight: 700; margin-bottom: 10px;">
+                    4+
+                </div>
+                <p style="color: #666; font-size: 1rem;">Tone Options</p>
+            </div>
+
+            <div style="text-align: center;">
+                <div style="font-size: 2.5rem; color: #009EDB; font-weight: 700; margin-bottom: 10px;">
+                    ∞
+                </div>
+                <p style="color: #666; font-size: 1rem;">Variations Possible</p>
+            </div>
+
+            <div style="text-align: center;">
+                <div style="font-size: 2.5rem; color: #009EDB; font-weight: 700; margin-bottom: 10px;">
+                    100%
+                </div>
+                <p style="color: #666; font-size: 1rem;">Ready-to-Share</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div style="background: linear-gradient(135deg, #009EDB 0%, #0088CC 100%); border-radius: 12px; padding: 50px 30px; text-align: center; color: white; margin-bottom: 30px;">
+        <h2 style="font-size: 2rem; margin-bottom: 15px;">Ready to Generate Your First Post?</h2>
+        <p style="font-size: 1.1rem; margin-bottom: 25px; opacity: 0.95;">
+            Create professional LinkedIn posts in seconds with AI-powered generation
+        </p>
+        <a href="{{ url_for('generate_page') }}" style="display: inline-block; background: white; color: #009EDB; padding: 15px 40px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 1.1rem; transition: all 0.3s ease;">
+            Start Generating →
+        </a>
+    </div>
+
+    <!-- How to Use -->
+    <div style="background: white; border-radius: 12px; padding: 40px; margin-bottom: 30px; border-left: 5px solid #009EDB;">
+        <h2 style="font-size: 1.8rem; color: #009EDB; margin-bottom: 25px;">Quick Start</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px;">
+            <div>
+                <div style="font-size: 2.5rem; margin-bottom: 10px;">1️⃣</div>
+                <h3 style="color: #009EDB; font-weight: 600; margin-bottom: 8px;">Upload Documents</h3>
+                <p style="color: #666; font-size: 0.95rem;">
+                    Go to <strong>/upload</strong> and add PDF or DOCX files for context
+                </p>
+            </div>
+
+            <div>
+                <div style="font-size: 2.5rem; margin-bottom: 10px;">2️⃣</div>
+                <h3 style="color: #009EDB; font-weight: 600; margin-bottom: 8px;">Write Your Prompt</h3>
+                <p style="color: #666; font-size: 0.95rem;">
+                    Go to <strong>/generate</strong> and describe what you want to write about
+                </p>
+            </div>
+
+            <div>
+                <div style="font-size: 2.5rem; margin-bottom: 10px;">3️⃣</div>
+                <h3 style="color: #009EDB; font-weight: 600; margin-bottom: 8px;">Choose Settings</h3>
+                <p style="color: #666; font-size: 0.95rem;">
+                    Select tone, length, hashtags, and CTA options
+                </p>
+            </div>
+
+            <div>
+                <div style="font-size: 2.5rem; margin-bottom: 10px;">4️⃣</div>
+                <h3 style="color: #009EDB; font-weight: 600; margin-bottom: 8px;">Generate & Share</h3>
+                <p style="color: #666; font-size: 0.95rem;">
+                    Click Generate and get your post ready to share!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Note -->
+    <div style="text-align: center; color: rgba(0, 158, 219, 0.7); padding: 30px; font-size: 0.95rem;">
+        <p>✨ PostPerfect: Transform your ideas into professional LinkedIn posts instantly</p>
+    </div>
+</div>
+
+<style>
+    a {
+        color: #009EDB;
+        text-decoration: none;
+    }
+    
+    a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+

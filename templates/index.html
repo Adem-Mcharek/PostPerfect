@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - PostPerfect{% endblock %}
+
+{% block content %}
+<div class="container-xl">
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h1 class="mb-2">
+                        <i class="fas fa-tachometer-alt me-3 text-itu-blue"></i>Dashboard
+                    </h1>
+                    <p class="lead text-muted mb-0">Welcome to PostPerfect - Your AI-powered LinkedIn content generator</p>
+                </div>
+                <div class="d-none d-md-block">
+                    <a href="{{ url_for('generate_page') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-magic me-2"></i>Generate New Post
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Cards -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center d-flex flex-column">
+                    <div class="mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-itu-blue text-white rounded-circle" 
+                             style="width: 80px; height: 80px;">
+                            <i class="fas fa-upload fa-2x"></i>
+                        </div>
+                    </div>
+                    <h5 class="card-title fw-semibold">Upload Documents</h5>
+                    <p class="card-text text-muted flex-grow-1">
+                        Upload your recommendation letters, speeches, and documents to build your personal knowledge base for authentic content generation.
+                    </p>
+                    <a href="{{ url_for('upload_page') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-upload me-2"></i>Upload Files
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center d-flex flex-column">
+                    <div class="mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-success text-white rounded-circle" 
+                             style="width: 80px; height: 80px;">
+                            <i class="fas fa-magic fa-2x"></i>
+                        </div>
+                    </div>
+                    <h5 class="card-title fw-semibold">Generate Posts</h5>
+                    <p class="card-text text-muted flex-grow-1">
+                        Create professional LinkedIn posts using AI with context from your uploaded documents. Authentic content powered by your expertise.
+                    </p>
+                    <a href="{{ url_for('generate_page') }}" class="btn btn-success">
+                        <i class="fas fa-magic me-2"></i>Generate Post
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center d-flex flex-column">
+                    <div class="mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-info text-white rounded-circle" 
+                             style="width: 80px; height: 80px;">
+                            <i class="fas fa-history fa-2x"></i>
+                        </div>
+                    </div>
+                    <h5 class="card-title fw-semibold">View History</h5>
+                    <p class="card-text text-muted flex-grow-1">
+                        Browse your previously generated posts, manage your document library, and track your content creation progress.
+                    </p>
+                    <a href="{{ url_for('history_page') }}" class="btn btn-info">
+                        <i class="fas fa-history me-2"></i>View History
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Row -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-itu-blue text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>System Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <div class="d-flex flex-column align-items-center">
+                                <h3 class="fw-bold text-itu-blue mb-1">{{ recent_files|length if recent_files else 0 }}</h3>
+                                <small class="text-muted text-uppercase fw-medium">Uploaded Files</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <div class="d-flex flex-column align-items-center">
+                                <h3 class="fw-bold text-success mb-1">{{ recent_posts|length if recent_posts else 0 }}</h3>
+                                <small class="text-muted text-uppercase fw-medium">Generated Posts</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <div class="d-flex flex-column align-items-center">
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="fas fa-check-circle text-success fa-2x"></i>
+                                </div>
+                                <small class="text-muted text-uppercase fw-medium">Azure AI Connected</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-flex flex-column align-items-center">
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="fas fa-database text-warning fa-2x"></i>
+                                </div>
+                                <small class="text-muted text-uppercase fw-medium">Vector DB Active</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-alt me-2"></i>Recent Uploads
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_files %}
+                        <div class="list-group list-group-flush">
+                            {% for file in recent_files %}
+                            <div class="list-group-item border-0 px-0 py-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1 fw-semibold">{{ file.filename }}</h6>
+                                        <div class="d-flex align-items-center text-muted small mb-2">
+                                            <i class="fas fa-tag me-1"></i>
+                                            <span class="badge bg-secondary me-2">{{ file.file_type.title() }}</span>
+                                            <i class="fas fa-calendar me-1"></i>
+                                            <span>{{ file.upload_date | format_datetime }}</span>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-{{ 'success' if file.processed else 'warning' }} ms-2">
+                                        <i class="fas fa-{{ 'check' if file.processed else 'clock' }} me-1"></i>
+                                        {{ 'Processed' if file.processed else 'Processing' }}
+                                    </span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-4">
+                            <a href="{{ url_for('documents_page') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-folder-open me-2"></i>View All Documents
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="mb-4">
+                                <i class="fas fa-inbox text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                            <h6 class="text-muted mb-3">No files uploaded yet</h6>
+                            <p class="text-muted small mb-4">Start by uploading your documents to build your knowledge base</p>
+                            <a href="{{ url_for('upload_page') }}" class="btn btn-primary">
+                                <i class="fas fa-upload me-2"></i>Upload Your First File
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-newspaper me-2"></i>Recent Posts
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_posts %}
+                        <div class="list-group list-group-flush">
+                            {% for post in recent_posts %}
+                            <div class="list-group-item border-0 px-0 py-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1 fw-semibold">{{ post.query[:50] }}{% if post.query|length > 50 %}...{% endif %}</h6>
+                                        <p class="mb-2 text-muted small">{{ post.generated_content[:120] }}{% if post.generated_content|length > 120 %}...{% endif %}</p>
+                                        <div class="d-flex align-items-center text-muted small">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            <span class="me-3">{{ post.creation_date | format_datetime }}</span>
+                                            <span class="badge bg-{{ 'primary' if post.status == 'draft' else 'success' if post.status == 'edited' else 'info' }}">
+                                                {{ post.status.title() }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-4">
+                            <a href="{{ url_for('history_page') }}" class="btn btn-outline-success">
+                                <i class="fas fa-history me-2"></i>View All Posts
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="mb-4">
+                                <i class="fas fa-pen-alt text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                            <h6 class="text-muted mb-3">No posts generated yet</h6>
+                            <p class="text-muted small mb-4">Create your first LinkedIn post with AI assistance</p>
+                            <a href="{{ url_for('generate_page') }}" class="btn btn-success">
+                                <i class="fas fa-magic me-2"></i>Generate Your First Post
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LinkedIn Scraping Management -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-spider me-2"></i>LinkedIn Scraping Management
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="fw-semibold mb-3">Current Status</h6>
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class="status-indicator success me-2"></span>
+                                    <span id="scrapingStatus" class="fw-medium">
+                                        <span class="badge bg-success">Active</span>
+                                    </span>
+                                </div>
+                                <div class="text-muted small">
+                                    <strong>Last Run:</strong> 
+                                    <span id="lastScrapingRun">2 hours ago</span>
+                                </div>
+                                <div id="scrapingStats" class="mt-2">
+                                    <small class="text-muted">Latest scraping session collected 47 posts</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-semibold mb-3">Controls</h6>
+                            <div class="mb-3">
+                                <label for="scrapingInterval" class="form-label">Scraping Interval (hours)</label>
+                                <input type="number" class="form-control" id="scrapingInterval" value="24" min="1" max="168">
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button type="button" class="btn btn-success btn-sm" id="startScrapingBtn">
+                                    <i class="fas fa-play me-1"></i>Start
+                                </button>
+                                <button type="button" class="btn btn-danger btn-sm" id="stopScrapingBtn">
+                                    <i class="fas fa-stop me-1"></i>Stop
+                                </button>
+                                <div class="flex-grow-1">
+                                    <div class="input-group">
+                                        <input type="number" class="form-control form-control-sm" id="maxPosts" value="50" min="1" max="200" placeholder="Max posts">
+                                        <button type="button" class="btn btn-outline-primary btn-sm" id="manualScrapingBtn">
+                                            <i class="fas fa-play-circle me-1"></i>Manual Run
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Dashboard JavaScript for interactive features
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize scraping controls
+    const startBtn = document.getElementById('startScrapingBtn');
+    const stopBtn = document.getElementById('stopScrapingBtn');
+    const manualBtn = document.getElementById('manualScrapingBtn');
+    
+    if (startBtn) {
+        startBtn.addEventListener('click', function() {
+            // Handle start scraping
+            console.log('Starting scraping...');
+        });
+    }
+    
+    if (stopBtn) {
+        stopBtn.addEventListener('click', function() {
+            // Handle stop scraping
+            console.log('Stopping scraping...');
+        });
+    }
+    
+    if (manualBtn) {
+        manualBtn.addEventListener('click', function() {
+            // Handle manual scraping
+            const maxPosts = document.getElementById('maxPosts').value;
+            console.log('Manual scraping with max posts:', maxPosts);
+        });
+    }
+    
+    // Add fade-in animation to cards
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.classList.add('fade-in');
+    });
+});
+</script>
+{% endblock %}

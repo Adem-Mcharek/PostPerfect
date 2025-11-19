@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}Documents - PostPerfect{% endblock %}
+
+{% block content %}
+<div class="container-xl">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h1 class="mb-2">
+                        <i class="fas fa-folder-open me-3 text-itu-blue"></i>Document Library
+                    </h1>
+                    <p class="lead text-muted mb-0">Manage your knowledge base for authentic content generation</p>
+                </div>
+                <div class="d-none d-md-block">
+                    <a href="{{ url_for('upload_page') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Upload Document
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Notice -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info border-0" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-shield-alt me-3 fa-lg text-itu-blue"></i>
+                    <div>
+                        <strong>Your Knowledge Base</strong>
+                        <p class="mb-0 small">These documents form your exclusive knowledge base for content generation in context-only mode.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Stats -->
+    <div class="row mb-5">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-itu-blue text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1" id="totalDocs">0</h3>
+                            <small class="opacity-75">Total Documents</small>
+                        </div>
+                        <i class="fas fa-file-alt fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1" id="processedDocs">0</h3>
+                            <small class="opacity-75">Processed</small>
+                        </div>
+                        <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1" id="recommendations">0</h3>
+                            <small class="opacity-75">Recommendations</small>
+                        </div>
+                        <i class="fas fa-award fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1" id="speeches">0</h3>
+                            <small class="opacity-75">Speeches</small>
+                        </div>
+                        <i class="fas fa-microphone fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Documents List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="mb-0">
+                                <i class="fas fa-list me-2"></i>Your Documents
+                            </h5>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex gap-2 justify-content-md-end">
+                                <input type="text" class="form-control form-control-sm" id="searchDocuments" 
+                                       placeholder="Search documents..." style="max-width: 200px;">
+                                <select class="form-select form-select-sm" id="filterType" style="max-width: 150px;">
+                                    <option value="">All Types</option>
+                                    <option value="recommendation">Recommendations</option>
+                                    <option value="speech">Speeches</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div id="documentsContainer">
+                        <!-- Loading state -->
+                        <div class="text-center py-5" id="loadingDocuments">
+                            <div class="spinner-border text-itu-blue mb-3" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="text-muted">Loading your documents...</p>
+                        </div>
+                        
+                        <!-- Empty state -->
+                        <div class="text-center py-5 d-none" id="emptyDocuments">
+                            <div class="mb-4">
+                                <i class="fas fa-folder-open text-muted" style="font-size: 4rem;"></i>
+                            </div>
+                            <h5 class="text-muted mb-3">No documents uploaded yet</h5>
+                            <p class="text-muted mb-4">Start building your knowledge base by uploading your first document</p>
+                            <a href="{{ url_for('upload_page') }}" class="btn btn-primary">
+                                <i class="fas fa-upload me-2"></i>Upload Your First Document
+                            </a>
+                        </div>
+                        
+                        <!-- Documents list will be populated by JavaScript -->
+                        <div id="documentsList" class="d-none">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Document Actions Modal -->
+<div class="modal fade" id="documentModal" tabindex="-1" aria-labelledby="documentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="documentModalLabel">Document Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="documentDetails">
+                    <!-- Document details will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="previewDocument">
+                    <i class="fas fa-eye me-2"></i>Preview
+                </button>
+                <button type="button" class="btn btn-danger" id="deleteDocument">
+                    <i class="fas fa-trash me-2"></i>Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/documents.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadDocuments();
+    
+    // Search functionality
+    const searchInput = document.getElementById('searchDocuments');
+    const filterSelect = document.getElementById('filterType');
+    
+    searchInput.addEventListener('input', filterDocuments);
+    filterSelect.addEventListener('change', filterDocuments);
+});
+
+function loadDocuments() {
+    // Simulate loading documents
+    setTimeout(() => {
+        const documentsContainer = document.getElementById('documentsContainer');
+        const loadingDiv = document.getElementById('loadingDocuments');
+        const emptyDiv = document.getElementById('emptyDocuments');
+        const listDiv = document.getElementById('documentsList');
+        
+        loadingDiv.classList.add('d-none');
+        
+        // Simulate some documents
+        const hasDocuments = Math.random() > 0.3; // 70% chance of having documents
+        
+        if (hasDocuments) {
+            listDiv.classList.remove('d-none');
+            listDiv.innerHTML = generateDocumentsHTML();
+            updateStats();
+        } else {
+            emptyDiv.classList.remove('d-none');
+        }
+    }, 1500);
+}
+
+function generateDocumentsHTML() {
+    const sampleDocs = [
+        {
+            name: 'Leadership Recommendation Letter.pdf',
+            type: 'recommendation',
+            size: '2.3 MB',
+            date: '2024-01-15',
+            processed: true,
+            description: 'Recommendation for team leadership position'
+        },
+        {
+            name: 'Digital Transformation Speech.docx',
+            type: 'speech',
+            size: '1.8 MB', 
+            date: '2024-01-12',
+            processed: true,
+            description: 'Keynote speech on digital transformation in healthcare'
+        },
+        {
+            name: 'Project Management Guide.txt',
+            type: 'speech',
+            size: '0.5 MB',
+            date: '2024-01-10',
+            processed: false,
+            description: 'Guidelines for effective project management'
+        }
+    ];
+    
+    return sampleDocs.map(doc => `
+        <div class="list-group-item border-0 border-bottom py-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-file-${getFileIcon(doc.name)} fa-lg me-3 text-${getFileColor(doc.name)}"></i>
+                        <div>
+                            <h6 class="mb-1 fw-semibold">${doc.name}</h6>
+                            <div class="small text-muted">${doc.description}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <span class="badge bg-${doc.type === 'recommendation' ? 'warning' : 'info'}">${doc.type.charAt(0).toUpperCase() + doc.type.slice(1)}</span>
+                </div>
+                <div class="col-md-2">
+                    <span class="badge bg-${doc.processed ? 'success' : 'warning'}">
+                        <i class="fas fa-${doc.processed ? 'check' : 'clock'} me-1"></i>
+                        ${doc.processed ? 'Processed' : 'Processing'}
+                    </span>
+                </div>
+                <div class="col-md-2 text-end">
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="viewDocument('${doc.name}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteDocument('${doc.name}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function getFileIcon(filename) {
+    const ext = filename.split('.').pop().toLowerCase();
+    switch(ext) {
+        case 'pdf': return 'pdf';
+        case 'doc':
+        case 'docx': return 'word';
+        case 'txt': return 'alt';
+        default: return 'file';
+    }
+}
+
+function getFileColor(filename) {
+    const ext = filename.split('.').pop().toLowerCase();
+    switch(ext) {
+        case 'pdf': return 'danger';
+        case 'doc':
+        case 'docx': return 'primary';
+        case 'txt': return 'secondary';
+        default: return 'muted';
+    }
+}
+
+function updateStats() {
+    document.getElementById('totalDocs').textContent = '3';
+    document.getElementById('processedDocs').textContent = '2';
+    document.getElementById('recommendations').textContent = '1';
+    document.getElementById('speeches').textContent = '2';
+}
+
+function filterDocuments() {
+    // Implement filtering logic
+    console.log('Filtering documents...');
+}
+
+function viewDocument(name) {
+    console.log('Viewing document:', name);
+}
+
+function deleteDocument(name) {
+    if (confirm(`Are you sure you want to delete "${name}"?`)) {
+        console.log('Deleting document:', name);
+    }
+}
+</script>
+{% endblock %}

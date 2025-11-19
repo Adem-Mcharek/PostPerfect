@@ -1,0 +1,106 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+venv.bak/
+env.bak/
+venvi/
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+.claude/
+.kiro/
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+app.log
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+linkedin_generator.db
+
+# Cache & Temporary Files
+.cache/
+.pytest_cache/
+.mypy_cache/
+.tox/
+.coverage
+.coverage.*
+.hypothesis/
+*.tmp
+
+# Project-specific Runtime
+browser_profile/
+chroma_db/
+uploads/
+scraping_monitor.json
+*.backup
+
+# OS Files
+Thumbs.db
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Compiled files
+*.o
+*.a
+
+# Test artifacts
+htmlcov/
+.pytest_cache/
+test-results/
+
+# Docker
+*.log
+docker-compose.override.yml
+
+# Secrets
+*.key
+*.pem
+AZURE_CONNECTION_STATUS.md
+

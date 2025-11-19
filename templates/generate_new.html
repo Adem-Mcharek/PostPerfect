@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Post - PostPerfect{% endblock %}
+
+{% block content %}
+<div class="container-xl">
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="mb-2"><i class="fas fa-sparkles me-2 text-primary"></i>Generate Post</h1>
+            <p class="text-muted">Create engaging LinkedIn content with research and document context</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Generation Panel -->
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form id="generateForm">
+                        <!-- Prompt Input -->
+                        <div class="mb-4">
+                            <label for="prompt" class="form-label fw-semibold">What would you like to share?</label>
+                            <textarea class="form-control form-control-lg" id="prompt" name="prompt" rows="5" 
+                                      placeholder="Write your prompt here. Be as detailed as you like..." required></textarea>
+                            <small class="text-muted d-block mt-2">
+                                <i class="fas fa-info-circle me-1"></i>Minimum 10 characters
+                            </small>
+                        </div>
+
+                        <!-- Options Grid -->
+                        <div class="row mb-4">
+                            <div class="col-sm-6 mb-3">
+                                <label for="tone" class="form-label fw-semibold">Tone</label>
+                                <select class="form-select" id="tone" name="tone">
+                                    <option value="professional">Professional</option>
+                                    <option value="casual">Casual</option>
+                                    <option value="enthusiastic">Enthusiastic</option>
+                                    <option value="informative">Informative</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <label for="length" class="form-label fw-semibold">Length</label>
+                                <select class="form-select" id="length" name="length">
+                                    <option value="short">Short</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="long">Long</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Features Checkboxes -->
+                        <div class="mb-4">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="includeHashtags" name="include_hashtags" checked>
+                                <label class="form-check-label" for="includeHashtags">Include hashtags</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="includeResearch" name="include_research" checked>
+                                <label class="form-check-label" for="includeResearch">Research context</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="includeCTA" name="include_cta">
+                                <label class="form-check-label" for="includeCTA">Call-to-action</label>
+                            </div>
+                        </div>
+
+                        <!-- Generate Button -->
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="generateBtn">
+                            <i class="fas fa-wand-magic-sparkles me-2"></i>Generate
+                        </button>
+                    </form>
+
+                    <!-- Loading State -->
+                    <div id="generatingState" class="mt-4 d-none">
+                        <div class="d-flex align-items-center">
+                            <div class="spinner-border spinner-border-sm text-primary me-3" role="status"></div>
+                            <div>
+                                <p class="mb-0 fw-semibold">Generating your post...</p>
+                                <small class="text-muted">Using research, documents, and AI</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generated Post -->
+            <div id="generatedPostSection" class="card border-0 shadow-sm mt-4 d-none">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0"><i class="fas fa-check-circle text-success me-2"></i>Your Post</h5>
+                        <div class="btn-group-sm" role="group">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="copyBtn">
+                                <i class="fas fa-copy me-1"></i>Copy
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="editBtn">
+                                <i class="fas fa-edit me-1"></i>Edit
+                            </button>
+                        </div>
+                    </div>
+                    <div id="postContent" class="bg-light p-3 rounded mb-3" style="min-height: 150px;">
+                        <!-- Post will be inserted here -->
+                    </div>
+                    <small class="text-muted">
+                        <i class="fas fa-layers me-1"></i>
+                        Generated using <span id="sourceCount">0</span> source(s)
+                    </small>
+                </div>
+            </div>
+
+            <!-- Edit Mode -->
+            <div id="editPostSection" class="card border-0 shadow-sm mt-4 d-none">
+                <div class="card-body p-4">
+                    <h5 class="mb-3"><i class="fas fa-pen me-2"></i>Edit Post</h5>
+                    <textarea class="form-control" id="editablePost" rows="10"></textarea>
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="button" class="btn btn-success" id="saveEditBtn">
+                            <i class="fas fa-save me-1"></i>Save
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="cancelEditBtn">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Tips Card -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body p-3">
+                    <h6 class="fw-semibold mb-3"><i class="fas fa-lightbulb me-2"></i>Tips</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Be specific about your topic</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Add context or examples</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Mention who you want to reach</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Include any key points</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Available Documents -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body p-3">
+                    <h6 class="fw-semibold mb-3"><i class="fas fa-file-upload me-2"></i>Documents</h6>
+                    <div id="docCount" class="badge bg-primary">0 files</div>
+                    <small class="text-muted d-block mt-2">Upload documents to enhance your posts with personal context</small>
+                </div>
+            </div>
+
+            <!-- Recent Posts -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-3">
+                    <h6 class="fw-semibold mb-3"><i class="fas fa-history me-2"></i>Recent</h6>
+                    <div id="recentPosts" class="small text-muted">
+                        <p>No posts yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const generateForm = document.getElementById('generateForm');
+    const generateBtn = document.getElementById('generateBtn');
+    const generatingState = document.getElementById('generatingState');
+    const generatedPostSection = document.getElementById('generatedPostSection');
+    const editPostSection = document.getElementById('editPostSection');
+    const postContent = document.getElementById('postContent');
+    const editablePost = document.getElementById('editablePost');
+    
+    let currentPost = null;
+    
+    // Form submission
+    generateForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const prompt = document.getElementById('prompt').value;
+        const tone = document.getElementById('tone').value;
+        const length = document.getElementById('length').value;
+        const includeHashtags = document.getElementById('includeHashtags').checked;
+        const includeResearch = document.getElementById('includeResearch').checked;
+        const includeCTA = document.getElementById('includeCTA').checked;
+        
+        if (prompt.length < 10) {
+            alert('Prompt must be at least 10 characters');
+            return;
+        }
+        
+        // Show generating state
+        generatingState.classList.remove('d-none');
+        generatedPostSection.classList.add('d-none');
+        editPostSection.classList.add('d-none');
+        generateBtn.disabled = true;
+        
+        try {
+            const response = await fetch('/api/generate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    prompt: prompt,
+                    tone: tone,
+                    length: length,
+                    include_hashtags: includeHashtags,
+                    include_research: includeResearch,
+                    include_cta: includeCTA
+                })
+            });
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || 'Generation failed');
+            }
+            
+            const data = await response.json();
+            currentPost = data.generated_content;
+            
+            // Display post
+            postContent.textContent = data.generated_content;
+            document.getElementById('sourceCount').textContent = data.rag_sources ? data.rag_sources.length : 0;
+            
+            generatedPostSection.classList.remove('d-none');
+            
+        } catch (error) {
+            alert('Error: ' + error.message);
+        } finally {
+            generatingState.classList.add('d-none');
+            generateBtn.disabled = false;
+        }
+    });
+    
+    // Copy to clipboard
+    document.getElementById('copyBtn').addEventListener('click', function() {
+        navigator.clipboard.writeText(currentPost).then(() => {
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+            setTimeout(() => { btn.innerHTML = originalText; }, 2000);
+        });
+    });
+    
+    // Edit button
+    document.getElementById('editBtn').addEventListener('click', function() {
+        editablePost.value = currentPost;
+        editPostSection.classList.remove('d-none');
+        generatedPostSection.classList.add('d-none');
+    });
+    
+    // Save edit
+    document.getElementById('saveEditBtn').addEventListener('click', function() {
+        currentPost = editablePost.value;
+        postContent.textContent = currentPost;
+        editPostSection.classList.add('d-none');
+        generatedPostSection.classList.remove('d-none');
+    });
+    
+    // Cancel edit
+    document.getElementById('cancelEditBtn').addEventListener('click', function() {
+        editPostSection.classList.add('d-none');
+        generatedPostSection.classList.remove('d-none');
+    });
+    
+    // Load document count
+    fetch('/api/files')
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('docCount').textContent = data.files.length + ' files';
+        });
+    
+    // Load recent posts
+    fetch('/api/posts/recent?limit=3')
+        .then(r => r.json())
+        .then(data => {
+            if (data.posts.length === 0) return;
+            const html = data.posts.map(p => 
+                `<div class="mb-2"><small class="text-truncate">${p.prompt || p.query}</small></div>`
+            ).join('');
+            document.getElementById('recentPosts').innerHTML = html;
+        });
+});
+</script>
+{% endblock %}
+
